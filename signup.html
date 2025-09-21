@@ -1,0 +1,110 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Sign Up | IntelliFence</title>
+<link rel="stylesheet" href="auth.css"/>
+<link rel="stylesheet" href="styles.css"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head><body style="visibility:hidden;">
+<script>
+// Early auth redirect to prevent authenticated users from seeing signup
+document.addEventListener('DOMContentLoaded', async () => {
+  if(!window.supabase){ document.body.style.visibility='visible'; return; }
+  const SUPABASE_URL='https://nutbqoteswlzjexicbfj.supabase.co';
+  const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im51dGJxb3Rlc3dsempleGljYmZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg0MzA0NzgsImV4cCI6MjA3NDAwNjQ3OH0.CH6TppiKMBjm6ihg5MdAzffhZZ7Cc1uAogJE_LHSXF4';
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const { data: { session } } = await client.auth.getSession();
+  if(session){ window.location.replace('index.html'); return; }
+  document.body.style.visibility='visible';
+});
+</script>
+<div class="auth-wrapper">
+  <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to Home</a>
+  <div class="auth-card" id="signup-card">
+    <div class="auth-header">
+      <div class="brand-icon"><i class="fas fa-shield-alt"></i></div>
+      <h1>Create Account</h1>
+      <p class="auth-sub">Join IntelliFence smart monitoring platform</p>
+    </div>
+    <form id="signup-form">
+      <div class="form-group">
+        <label for="signup-name">Full Name</label>
+        <input id="signup-name" name="name" type="text" required placeholder="Jane Doe" />
+      </div>
+      <div class="form-group">
+        <label for="signup-email">Email</label>
+        <input id="signup-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" />
+      </div>
+      <div class="form-group">
+        <label for="signup-org">Organization (optional)</label>
+        <input id="signup-org" name="organization" type="text" placeholder="KSEBL" />
+      </div>
+      <div class="form-group">
+        <label for="signup-password">Password</label>
+        <input id="signup-password" name="password" type="password" minlength="8" required placeholder="••••••••" />
+      </div>
+      <div class="form-group">
+        <label for="signup-confirm">Confirm Password</label>
+        <input id="signup-confirm" name="confirmPassword" type="password" required placeholder="Repeat password" />
+      </div>
+      <div class="checkbox" style="margin-top:.4rem;">
+        <input type="checkbox" id="terms" required /> <label for="terms" style="cursor:pointer;">I agree to Terms & Privacy</label>
+      </div>
+      <button type="submit" class="auth-btn" id="signup-btn"><i class="fas fa-user-plus"></i> Create Account</button>
+      <div class="alt-link">Have an account? <a href="login.html">Sign in</a></div>
+    </form>
+  </div>
+</div>
+<div id="flash" class="flash"><i class="fas fa-info-circle"></i><span id="flash-text">Message</span></div>
+<script src="script.js"></script>
+<script>
+(function(){
+  if(!window.supabase){console.error('Supabase lib missing');return;}
+  const auth = new SupabaseAuth();
+  const form = document.getElementById('signup-form');
+  const flash = document.getElementById('flash');
+  const flashText = document.getElementById('flash-text');
+  const btn = document.getElementById('signup-btn');
+  const nameEl = document.getElementById('signup-name');
+  const emailEl = document.getElementById('signup-email');
+  const orgEl = document.getElementById('signup-org');
+  const passEl = document.getElementById('signup-password');
+  const confirmEl = document.getElementById('signup-confirm');
+
+  function showFlash(msg,type='info'){
+    flash.className = 'flash';
+    flash.style.background = type==='error' ? '#b91c1c' : (type==='success' ? '#065f46' : '#1e293b');
+    flashText.textContent = msg; flash.classList.add('show');
+    setTimeout(()=>flash.classList.remove('show'), 4800);
+  }
+
+
+  form.addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const name = nameEl.value.trim();
+    const email = emailEl.value.trim();
+    const password = passEl.value;
+    const confirm = confirmEl.value;
+    const organization = orgEl.value.trim();
+
+  if(!name || !email || !password || !confirm){ return showFlash('Complete all required fields','error'); }
+    if(password !== confirm) return showFlash('Passwords do not match','error');
+
+    btn.disabled = true; const original = btn.innerHTML; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Creating...';
+    try {
+      const { data, error } = await auth.supabase.auth.signUp({
+        email, password,
+        options:{ data:{ full_name:name, organization } }
+      });
+      if(error) throw error;
+      if(data.user){
+        await auth.supabase.from('user_profiles').insert({ user_id:data.user.id, email, name, organization });
+      }
+      showFlash('Account created! Verify email then login.','success');
+      setTimeout(()=>{ window.location.href='login.html'; }, 900);
+    } catch(err){
+      console.error(err); showFlash(err.message || 'Signup failed','error');
+    } finally { btn.disabled=false; btn.innerHTML=original; }
+  });
+})();
+</script>
+</body></html>

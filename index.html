@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IntelliFence - Smart Power Line Monitoring & Illegal Electrification Prevention | KSEBL</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="IntelliFence - Advanced IoT-based smart power line monitoring system for Kerala State Electricity Board. Real-time monitoring, advanced analytics, and automated threat detection.">
+    <meta name="keywords" content="smart power monitoring, IoT, Kerala electricity board, power line security, ESP32, real-time analytics, SIH 2024">
+    <meta name="author" content="IntelliFence Team - Smart India Hackathon 2024">
+    <meta name="robots" content="index, follow">
+    
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="IntelliFence - Smart Power Line Monitoring System">
+    <meta property="og:description" content="Advanced IoT solution for power line monitoring and illegal electrification prevention">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://intellifence.netlify.app">
+    <meta property="og:image" content="https://intellifence.netlify.app/hardware-img.jpg">
+    
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="IntelliFence - Smart Power Line Monitoring">
+    <meta name="twitter:description" content="IoT-based power line monitoring for Kerala State Electricity Board">
+    <meta name="twitter:image" content="https://intellifence.netlify.app/hardware-img.jpg">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Preload Critical Resources -->
+    <link rel="preload" href="https://cdn.jsdelivr.net/npm/chart.js" as="script">
+    <link rel="dns-prefetch" href="//cdnjs.cloudflare.com">
+    <link rel="dns-prefetch" href="//fonts.googleapis.com">
+    <link rel="dns-prefetch" href="//unpkg.com">
+    
+    <!-- Material-UI and Dependencies -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@mui/material@latest/umd/material-ui.development.js"></script>
+    <script src="https://unpkg.com/js-cookie@3.0.5/dist/js.cookie.min.js"></script>
+    
+    <!-- Chart.js for Performance Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Supabase JavaScript Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <!-- Performance Optimization -->
+    <script>
+        // Service Worker for caching (optional for future)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                // navigator.serviceWorker.register('/sw.js');
+            });
+        }
+    </script>
+    <script>
+        // Mandatory auth gate: hide content until session verified
+        document.documentElement.style.visibility = 'hidden';
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkAuth = async () => {
+                if(!window.supabase){ console.error('Supabase not loaded'); document.documentElement.style.visibility='visible'; return; }
+                const SUPABASE_URL = 'https://nutbqoteswlzjexicbfj.supabase.co';
+                const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im51dGJxb3Rlc3dsempleGljYmZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg0MzA0NzgsImV4cCI6MjA3NDAwNjQ3OH0.CH6TppiKMBjm6ihg5MdAzffhZZ7Cc1uAogJE_LHSXF4';
+                const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+                const { data: { session } } = await client.auth.getSession();
+                if(!session){
+                    window.location.replace('login.html');
+                    return;
+                }
+                // Auth OK: show page
+                document.documentElement.style.visibility = 'visible';
+            };
+            checkAuth();
+        });
+    </script>
+</head>
+<body>
+    <!-- Main Website Content -->
+    <div id="main-content" class="main-content" style="display: block;">
+
+    <!-- Problem Statement Popup -->
+    <div id="problem-statement-popup" class="popup-overlay" style="display: none;">
+        <div class="popup-content">                                                                                                                                                                 
+            <div class="popup-header">
+                <h2><i class="fas fa-shield-alt"></i> Problem Statement</h2>
+                <button class="popup-close" onclick="closeProblemStatementPopup()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="popup-body">
+                <div class="ps-detail">
+                    <strong>Problem Statement ID:</strong> 25077
+                </div>
+                <div class="ps-detail">
+                    <strong>Title:</strong> A hardware that can detect and prevent unauthorized use of electric fences.
+                </div>
+                <div class="ps-detail">
+                    <strong>Description:</strong> An intelligent hardware system that monitors power lines and electrical infrastructure to detect, prevent, and automatically stop illegal electrification attempts while ensuring grid safety and compliance
+                </div>
+                <div class="ps-detail">
+                    <strong>Organization:</strong> Government of Kerala
+                </div>
+                <div class="ps-detail">
+                    <strong>Department:</strong> Kerala State Electricity Board Limited (KSEBL)
+                </div>
+                <div class="ps-detail">
+                    <strong>Category:</strong> Hardware
+                </div>
+                <div class="ps-detail">
+                    <strong>Theme:</strong> Smart Automation
+                </div>
+            </div>
+            <div class="popup-footer">
+                <button class="btn btn-primary" onclick="learnMoreProblemStatement()">
+                    <i class="fas fa-info-circle"></i> Learn More
+                </button>
+                <button class="btn btn-secondary" onclick="closeProblemStatementPopup()">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hardware Details Popup -->
+    <div id="hardware-details-popup" class="popup-overlay" style="display: none;">
+        <div class="popup-content">
+            <div class="popup-header">
+                <h2><i class="fas fa-microchip"></i> Hardware Components</h2>
+                <button class="popup-close" onclick="closeHardwareDetailsPopup()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="popup-body">
+                <div class="hardware-grid">
+                    <div class="hardware-item">
+                        <div class="hardware-icon"><i class="fas fa-microchip"></i></div>
+                        <div class="hardware-info">
+                            <strong>ESP32 Development Board</strong>
+                            <p>Main microcontroller with WiFi/Bluetooth connectivity for data processing and communication</p>
+                        </div>
+                    </div>
+                    <div class="hardware-item">
+                        <div class="hardware-icon"><i class="fas fa-bolt"></i></div>
+                        <div class="hardware-info">
+                            <strong>ACS712 Current Sensor</strong>
+                            <p>Precision current monitoring sensor for detecting electrical flow anomalies</p>
+                        </div>
+                    </div>
+                    <div class="hardware-item">
+                        <div class="hardware-icon"><i class="fas fa-tachometer-alt"></i></div>
+                        <div class="hardware-info">
+                            <strong>ZMPT101B Voltage Sensor</strong>
+                            <p>AC voltage measurement sensor for monitoring power line voltage levels</p>
+                        </div>
+                    </div>
+                    <div class="hardware-item">
+                        <div class="hardware-icon"><i class="fas fa-eye"></i></div>
+                        <div class="hardware-info">
+                            <strong>PIR Motion Sensor</strong>
+                            <p>Infrared motion detection for identifying unauthorized access to power lines</p>
+                        </div>
+                    </div>
+                    <div class="hardware-item">
+                        <div class="hardware-icon"><i class="fas fa-wave-square"></i></div>
+                        <div class="hardware-info">
+                            <strong>SW-420 Vibration Sensor</strong>
+                            <p>Detects physical tampering and vibrations on electrical infrastructure</p>
+                        </div>
+                    </div>
+                    <div class="hardware-item">
+                        <div class="hardware-icon"><i class="fas fa-signal"></i></div>
+                        <div class="hardware-info">
+                            <strong>SIM800L GSM Module</strong>
+                            <p>Cellular communication module for remote alerts and data transmission</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <div class="popup-footer">
+                <button class="btn btn-primary" onclick="scrollToSection('hardware')">
+                    <i class="fas fa-info-circle"></i> View Full Details
+                </button>
+                <button class="btn btn-secondary" onclick="closeHardwareDetailsPopup()">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-shield-alt"></i>
+                <span>IntelliFence</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#problem-solution">Problem & Solution</a></li>
+                <li><a href="#features">Features & Future Scope</a></li>
+                <li><a href="#hardware">Hardware</a></li>
+                <li><a href="#contact">Contact Us</a></li>
+                <li><a href="#" class="ps-button" onclick="event.preventDefault(); event.stopPropagation(); showProblemStatementPopup();">PS</a></li>
+                <li><a href="login.html" class="login-button"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+            </ul>
+            <div class="nav-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-container">
+            <div class="hero-content">
+                <h1>IntelliFence</h1>
+                <h2>Smart Power Line Monitoring & Illegal Electrification Prevention System</h2>
+                <p>Advanced IoT-based solution that monitors power lines and electrical infrastructure to detect, prevent, and automatically stop illegal electrification attempts while ensuring grid safety and compliance for KSEBL</p>
+                <div class="hero-buttons">
+                    <button class="btn btn-secondary" onclick="showHardwareDetailsPopup()">
+                        <i class="fas fa-microchip"></i> Hardware Details
+                    </button>
+                    <button class="btn btn-secondary" onclick="window.open('https://tourmaline-lokum-a5d97b.netlify.app/', '_blank')">
+                        <i class="fas fa-tachometer-alt"></i> Live Dashboard
+                    </button>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="system-diagram">
+                    <div class="fence-line"></div>
+                    <div class="sensor-node" id="sensor1">
+                        <i class="fas fa-microchip"></i>
+                        <span>Sensor 1</span>
+                    </div>
+                    <div class="sensor-node" id="sensor2">
+                        <i class="fas fa-microchip"></i>
+                        <span>Sensor 2</span>
+                    </div>
+                    <div class="sensor-node" id="sensor3">
+                        <i class="fas fa-microchip"></i>
+                        <span>Sensor 3</span>
+                    </div>
+                    <div class="control-unit">
+                        <i class="fas fa-server"></i>
+                        <span>Control Unit</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Problem & Solution Section -->
+    <section id="problem-solution" class="problem-solution">
+        <div class="container">
+            <h2>Problem Statement & Our Solution</h2>
+            <p class="section-subtitle">Understanding the challenge and how IntelliFence addresses it</p>
+            
+            <div class="problem-solution-layout">
+                <!-- Problem Statement Side -->
+                <div class="problem-side">
+                    <div class="side-header">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>The Problem</h3>
+                    </div>
+                    <div class="side-content">
+                        <div class="problem-title">
+                            <h4>Unauthorized Electric Fence Usage & Illegal Electrification</h4>
+                            <span class="ps-id">Problem Statement ID: 25077</span>
+                        </div>
+                        <div class="problem-description">
+                            <p>Kerala State Electricity Board Limited (KSEBL) faces significant challenges with:</p>
+                            <ul class="problem-list">
+                                <li><i class="fas fa-bolt"></i> Unauthorized electrification of fences and barriers</li>
+                                <li><i class="fas fa-shield-alt"></i> Illegal tapping into power distribution lines</li>
+                                <li><i class="fas fa-exclamation-circle"></i> Safety hazards to public and livestock</li>
+                                <li><i class="fas fa-chart-line"></i> Revenue losses due to power theft</li>
+                                <li><i class="fas fa-eye-slash"></i> Difficulty in monitoring remote infrastructure</li>
+                                <li><i class="fas fa-clock"></i> Delayed detection of unauthorized connections</li>
+                            </ul>
+                        </div>
+                        <div class="problem-impact">
+                            <h5>Impact on Kerala</h5>
+                            <p>These illegal activities pose serious risks to public safety, cause significant revenue losses to KSEBL, and create grid instability affecting the entire power distribution network across Kerala.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Solution Side -->
+                <div class="solution-side">
+                    <div class="side-header">
+                        <i class="fas fa-lightbulb"></i>
+                        <h3>Our Solution</h3>
+                    </div>
+                    <div class="side-content">
+                        <div class="solution-title">
+                            <h4>IntelliFence - Smart Monitoring & Prevention System</h4>
+                            <span class="solution-tag">IoT Powered</span>
+                        </div>
+                        <div class="solution-description">
+                            <p>A comprehensive hardware and software solution that provides:</p>
+                            <ul class="solution-list">
+                                <li><i class="fas fa-microchip"></i> Real-time monitoring with ESP32 and advanced sensors</li>
+                                <li><i class="fas fa-shield-virus"></i> Automatic detection and prevention of illegal connections</li>
+                                <li><i class="fas fa-mobile-alt"></i> Instant SMS/email alerts to KSEBL personnel</li>
+                                <li><i class="fas fa-disconnect"></i> Remote disconnection capabilities</li>
+                                <li><i class="fas fa-chart-area"></i> Advanced analytics and pattern recognition</li>
+                                <li><i class="fas fa-satellite"></i> GSM/WiFi connectivity for remote areas</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features & Future Scope Section -->
+    <section id="features" class="features">
+        <div class="container">
+            <h2>Features & Future Scope</h2>
+            <p class="section-subtitle">Current capabilities and upcoming enhancements for comprehensive power line monitoring and illegal electrification prevention</p>
+            
+            <!-- Current Features -->
+            <div class="features-section">
+                <h3 class="subsection-title">
+                    <i class="fas fa-star"></i>
+                    Current Features
+                </h3>
+                <div class="features-grid">
+                    <div class="feature-card current">
+                        <div class="feature-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h4>Illegal Electrification Prevention</h4>
+                        <p>Smart detection and automatic prevention of unauthorized electrification attempts with instant disconnection capabilities</p>
+                        <span class="feature-status available">Available Now</span>
+                    </div>
+                    <div class="feature-card current">
+                        <div class="feature-icon">
+                            <i class="fas fa-wifi"></i>
+                        </div>
+                        <h4>Remote Communication</h4>
+                        <p>GSM/WiFi connectivity for real-time data transmission and remote control capabilities</p>
+                        <span class="feature-status available">Available Now</span>
+                    </div>
+                    <div class="feature-card current">
+                        <div class="feature-icon">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                        <h4>Instant Alerts</h4>
+                        <p>Immediate SMS and email notifications to KSEBL personnel when unauthorized activity is detected</p>
+                        <span class="feature-status available">Available Now</span>
+                    </div>
+                    <div class="feature-card current">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h4>Data Analytics</h4>
+                        <p>Advanced analytics to identify patterns and predict potential unauthorized usage</p>
+                        <span class="feature-status available">Available Now</span>
+                    </div>
+                    <div class="feature-card current">
+                        <div class="feature-icon">
+                            <i class="fas fa-power-off"></i>
+                        </div>
+                        <h4>Real-time Detection System</h4>
+                        <p>Advanced algorithms for continuous monitoring and immediate detection of illegal electrification attempts</p>
+                        <span class="feature-status available">Available Now</span>
+                    </div>
+                    <div class="feature-card current">
+                        <div class="feature-icon">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <h4>Voltage and Current Sensing</h4>
+                        <p>Precise real-time measurement of electrical parameters to detect anomalies and unauthorized connections</p>
+                        <span class="feature-status available">Available Now</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Future Scope -->
+            <div class="features-section future-scope">
+                <h3 class="subsection-title">
+                    <i class="fas fa-rocket"></i>
+                    Future Enhancements
+                </h3>
+                <div class="features-grid">
+                    <div class="feature-card future">
+                        <div class="feature-icon">
+                            <i class="fas fa-map-marked-alt"></i>
+                        </div>
+                        <h4>Geographic Mapping</h4>
+                        <p>Advanced GIS integration for precise location tracking and regional theft pattern analysis</p>
+                        <span class="feature-status coming">Coming Soon</span>
+                    </div>
+                    <div class="feature-card future">
+                        <div class="feature-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h4>Multi-Tenant Platform</h4>
+                        <p>Scalable cloud platform supporting multiple utility companies with role-based access control</p>
+                        <span class="feature-status planning">In Planning</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+            
+        </div>
+    </div>
+
+
+    <!-- Hardware Section -->
+    <section id="hardware" class="hardware">
+        <div class="container">
+            <h2>Hardware Architecture</h2>
+            
+            <!-- Main Architecture Diagram -->
+            <div class="architecture-layout">
+                <div class="architecture-diagram">
+                    <div class="central-controller">
+                        <div class="component main-chip" data-component="microcontroller">
+                            <i class="fas fa-microchip"></i>
+                            <span>ESP32</span>
+                            <small>Main Controller</small>
+                        </div>
+                    </div>
+                    
+                    <div class="peripheral-components">
+                        <div class="component sensor-group" data-component="sensors">
+                            <i class="fas fa-thermometer-half"></i>
+                            <span>Sensors</span>
+                            <small>ACS712, ZMPT101B, PIR, SW-420</small>
+                        </div>
+                        
+                        <div class="component comm-group" data-component="communication">
+                            <i class="fas fa-satellite-dish"></i>
+                            <span>Communication</span>
+                            <small>SIM800L GSM Module</small>
+                        </div>
+                        
+                        <div class="component power-group" data-component="power">
+                            <i class="fas fa-battery-full"></i>
+                            <span>Power System</span>
+                            <small>Battery Backup</small>
+                        </div>
+                        
+                        <div class="component display-group" data-component="display">
+                            <i class="fas fa-tv"></i>
+                            <span>Display & I/O</span>
+                            <small>OLED Display</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Detailed Specifications Panel -->
+                <div class="specifications-panel">
+                    <div class="spec-card active" id="microcontroller">
+                        <h3><i class="fas fa-microchip"></i> ESP32 Microcontroller</h3>
+                        <div class="spec-details">
+                            <div class="spec-feature">
+                                <i class="fas fa-cog"></i>
+                                <span>Dual-core 240MHz processor</span>
+                            </div>
+                            <div class="spec-feature">
+                                <i class="fas fa-wifi"></i>
+                                <span>Built-in WiFi & Bluetooth</span>
+                            </div>
+                            <div class="spec-feature">
+                                <i class="fas fa-microchip"></i>
+                                <span>Multiple ADC channels</span>
+                            </div>
+                            <div class="spec-feature">
+                                <i class="fas fa-battery-quarter"></i>
+                                <span>Low power modes</span>
+                            </div>
+                            <div class="spec-feature">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <span>OTA update capability</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="spec-card" id="sensors">
+                        <h3><i class="fas fa-thermometer-half"></i> Sensor Array</h3>
+                        <div class="spec-details">
+                            <div class="spec-feature">
+                                <i class="fas fa-bolt"></i>
+                                <span>ACS712 Current Sensor (±30A)</span>
+                            </div>
+                            <div class="spec-feature">
+                                <i class="fas fa-plug"></i>
+                                <span>ZMPT101B Voltage Sensor (0-250V)</span>
+                            </div>
+                            <div class="spec-feature">
+                                <i class="fas fa-hand-paper"></i>
+                                <span>PIR Motion Sensor (HC-SR501)</span>
+                            </div>
+                            <div class="spec-feature">
+                                <i class="fas fa-wave-square"></i>
+                                <span>SW-420 Vibration Sensor</span>
+                            </div>
+                            <div class="spec-feature">
+                                <i class="fas fa-thermometer-half"></i>
+                                <span>Temperature monitoring</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="spec-card" id="communication">
+                        <h3><i class="fas fa-satellite-dish"></i> Communication Module</h3>
+                        <div class="spec-details">
+                            <div class="spec-feature">
+                                <i class="fas fa-signal"></i>
+                                <span>SIM800L GSM/4G Module</span>
+                            </div>
+                            <div class="spec-feature">
+                                <i class="fas fa-wifi"></i>
+                                <span>WiFi 802.11 b/g/n</span>
+                            </div>
+                            <div class="spec-feature">
+                                <i class="fas fa-broadcast-tower"></i>
+                                <span>LoRa long-range (10km)</span>
+                            </div>
+                            <div class="spec-feature">
+                                <i class="fas fa-sms"></i>
+                                <span>Emergency SMS alerts</span>
+                            </div>
+                            <div class="spec-feature">
+                                <i class="fas fa-shield-alt"></i>
+                                <span>Encrypted data transmission</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="spec-card" id="power">
+                        <h3><i class="fas fa-battery-full"></i> Power Management</h3>
+                        <div class="spec-details">
+                            <div class="spec-feature">
+                                <i class="fas fa-plug"></i>
+                                <span>AC power supply (12V DC)</span>
+                            </div>
+                            <div class="spec-feature">
+                                <i class="fas fa-battery-full"></i>
+                                <span>Lithium battery backup (7Ah)</span>
+                            </div>
+                            <div class="spec-feature">
+                                <i class="fas fa-microchip"></i>
+                                <span>Power optimization circuits</span>
+                            </div>
+                            <div class="spec-feature">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <span>Low voltage disconnect protection</span>
+                            </div>
+                            <div class="spec-feature">
+                                <i class="fas fa-shield-alt"></i>
+                                <span>Weather-resistant enclosure (IP65)</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="spec-card" id="display">
+                        <h3><i class="fas fa-tv"></i> Display & I/O</h3>
+                        <div class="spec-details">
+                            <div class="spec-feature">
+                                <i class="fas fa-eye"></i>
+                                <span>Real-time status monitoring</span>
+                            </div>
+                            <div class="spec-feature">
+                                <i class="fas fa-bell"></i>
+                                <span>Visual & audio notifications</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sensors Section -->
+    <section id="sensors" class="sensors-section">
+        <div class="container">
+            <h2>Sensor Technologies</h2>
+            <p class="section-subtitle">Complete array of sensors for comprehensive monitoring and detection</p>
+            
+            <div class="sensors-grid compact">
+                <div class="sensor-card microcontroller">
+                    <div class="sensor-icon">
+                        <i class="fas fa-microchip"></i>
+                    </div>
+                    <h3>Microcontroller</h3>
+                    <p class="sensor-model">ESP32 Development Board</p>
+                    <div class="sensor-specs">
+                        <span class="spec">Dual-core processor</span>
+                        <span class="spec">WiFi + Bluetooth</span>
+                    </div>
+                </div>
+
+                <div class="sensor-card electrical">
+                    <div class="sensor-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h3>Current Sensor</h3>
+                    <p class="sensor-model">ACS712 Current Sensor</p>
+                    <div class="sensor-specs">
+                        <span class="spec">Range: ±20A/30A</span>
+                        <span class="spec">Hall Effect Based</span>
+                    </div>
+                </div>
+
+                <div class="sensor-card electrical">
+                    <div class="sensor-icon">
+                        <i class="fas fa-plug"></i>
+                    </div>
+                    <h3>Voltage Sensor</h3>
+                    <p class="sensor-model">ZMPT101B AC Voltage Sensor</p>
+                    <div class="sensor-specs">
+                        <span class="spec">Range: 0-250V AC</span>
+                        <span class="spec">Isolated measurement</span>
+                    </div>
+                </div>
+
+                <div class="sensor-card motion">
+                    <div class="sensor-icon">
+                        <i class="fas fa-hand-paper"></i>
+                    </div>
+                    <h3>Motion Sensor</h3>
+                    <p class="sensor-model">PIR Motion Sensor (HC-SR501)</p>
+                    <div class="sensor-specs">
+                        <span class="spec">Range: 3-7 meters</span>
+                        <span class="spec">Adjustable sensitivity</span>
+                    </div>
+                </div>
+
+                <div class="sensor-card motion">
+                    <div class="sensor-icon">
+                        <i class="fas fa-wave-square"></i>
+                    </div>
+                    <h3>Vibration Sensor</h3>
+                    <p class="sensor-model">SW-420 Vibration Sensor</p>
+                    <div class="sensor-specs">
+                        <span class="spec">Digital output</span>
+                        <span class="spec">High sensitivity</span>
+                    </div>
+                </div>
+
+                <div class="sensor-card communication">
+                    <div class="sensor-icon">
+                        <i class="fas fa-satellite-dish"></i>
+                    </div>
+                    <h3>GSM Module</h3>
+                    <p class="sensor-model">SIM800L GSM Module</p>
+                    <div class="sensor-specs">
+                        <span class="spec">Quad-band</span>
+                        <span class="spec">SMS/Call capability</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Strengths & Solutions Section -->
+    <section id="strengths" class="strengths-solutions">
+        <div class="container">
+            <div class="competitive-advantage">
+                <h3>Why Our Solution Stands Out</h3>
+                <div class="advantage-grid">
+                    <div class="advantage-item">
+                        <i class="fas fa-network-wired"></i>
+                        <h4>Comprehensive Grid Coverage</h4>
+                        <p>Complete power line monitoring from substations to distribution points, covering entire electrical infrastructure</p>
+                    </div>
+                    <div class="advantage-item">
+                        <i class="fas fa-power-off"></i>
+                        <h4>Automatic Prevention</h4>
+                        <p>Smart circuit breakers instantly disconnect illegal connections preventing theft and ensuring grid safety</p>
+                    </div>
+                    <div class="advantage-item">
+                        <i class="fas fa-chart-line"></i>
+                        <h4>Smart Analytics</h4>
+                        <p>Advanced algorithms detect illegal electrification patterns and predict potential violations</p>
+                    </div>
+                    <div class="advantage-item">
+                        <i class="fas fa-shield-alt"></i>
+                        <h4>Grid Protection</h4>
+                        <p>Real-time monitoring prevents overloads, maintains power quality, and protects electrical infrastructure</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact">
+        <div class="container">
+            <h2>Project Team & Contact</h2>
+            
+            <!-- Team Members Section -->
+            <div class="team-section">
+                <h3>Team Members</h3>
+                <div class="team-grid">
+                    <div class="team-member leader">
+                        <div class="member-avatar">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <h4>Harshvardhan Sharma</h4>
+                        <p class="role">Team Leader</p>
+                    </div>
+                    
+                    <div class="team-member">
+                        <div class="member-avatar">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <h4>Ramneek Kaur</h4>
+                        <p class="role">Software Engineer & IoT Specialist</p>
+                    </div>
+                    
+                    <div class="team-member">
+                        <div class="member-avatar">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h4>Ashok Chaturvedi</h4>
+                        <p class="role">Software Engineer & Hardware Designer</p>
+                    </div>
+                    
+                    <div class="team-member">
+                        <div class="member-avatar">
+                            <i class="fas fa-laptop-code"></i>
+                        </div>
+                        <h4>Anurag</h4>
+                        <p class="role">Full Stack Developer</p>
+                    </div>
+                    
+                    <div class="team-member">
+                        <div class="member-avatar">
+                            <i class="fas fa-microchip"></i>
+                        </div>
+                        <h4>Jnaneswar Kandukuri</h4>
+                        <p class="role">Full Stack Developer & Hardware Integration Engineer</p>
+                    </div>
+                    
+                    <div class="team-member">
+                        <div class="member-avatar">
+                            <i class="fas fa-cogs"></i>
+                        </div>
+                        <h4>Sanya</h4>
+                        <p class="role">Designer</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>IntelliFence</h3>
+                    <p>Smart Power Line Monitoring & Illegal Electrification Prevention System for Kerala State Electricity Board Limited</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#hardware">Hardware</a></li>
+                        <li><a href="#performance-analytics">Analytics</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Technology</h4>
+                    <ul>
+                        <li>ESP32 Microcontroller</li>
+                        <li>IoT Sensors</li>
+                        <li>Cloud Analytics</li>
+                        <li>Real-time Monitoring</li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact Us</h4>
+                    <p>Email us for any inquiries:</p>
+                    <p><a href="mailto:weareintellifence@gmail.com">weareintellifence@gmail.com</a></p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 IntelliFence - Smart India Hackathon. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    </div> <!-- End Main Content -->
+
+    <script src="script.js"></script>
+</body>
+</html>

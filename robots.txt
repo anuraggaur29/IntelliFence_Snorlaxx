@@ -1,0 +1,22 @@
+User-agent: *
+Allow: /
+
+# Important pages
+Allow: /index.html
+Allow: /login.html
+Allow: /signup.html
+
+# Static assets
+Allow: /styles.css
+Allow: /auth.css
+Allow: /script.js
+Allow: /hardware-img.jpg
+
+# Disallow unnecessary files
+Disallow: /production-test.js
+Disallow: /.env.example
+Disallow: /script_backup.js
+Disallow: /*.md$
+
+# Sitemap
+Sitemap: https://intellifence.netlify.app/sitemap.xml
